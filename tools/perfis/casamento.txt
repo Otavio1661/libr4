@@ -1,0 +1,1 @@
+core,ui,form,files,imageeditor,icons,tabs,theme,admin
