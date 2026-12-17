@@ -9,6 +9,9 @@ stages: [build, release]
 build:
   stage: build
   image: php:8.3-cli
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq git >/dev/null
+    - git config --global --add safe.directory "$CI_PROJECT_DIR"
   script:
     - php tools/build.php
     - |
