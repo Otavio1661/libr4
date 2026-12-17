@@ -1,5 +1,5 @@
 {
-    "versao": "2.2.0",
+    "versao": "2.2.1",
     "modulos": [
         "core",
         "support",
@@ -38,18 +38,18 @@
     "arquivos": {
         "libr4.min.js": {
             "bytes": 985797,
-            "gzip": 329029,
-            "sha384": "sha384-EKc451AGkggnlAKRYSA0G++m9UobV2zf9nu1qN7g692yUnWzh1ZKQQgSLHZ2QoFk"
+            "gzip": 329030,
+            "sha384": "sha384-zFCVS6H5pu9ii6o6FOb8B0QhAmBzgLdoGg7Om3coaowLN/fQZmBsGe14EV29dnhv"
         },
         "libr4.min.css": {
             "bytes": 82928,
             "gzip": 15892,
-            "sha384": "sha384-C9qo4XIHsCkYi0UtSQkzapSiHEEMLL+fEewyMwRUdi0aNQGL+TOhwiL8aBEeyFmM"
+            "sha384": "sha384-Hh7uW+UVplmj2YFodsZGlnHaBw7F3/C1jynA6UPFPC9BFtb7TbAFMrAyIPO2HzwG"
         },
         "modules/core.min.js": {
             "bytes": 9736,
             "gzip": 4255,
-            "sha384": "sha384-1MlgTKz4Z398RPVcQA4KvbZhXgu7WunsiZheG5y7gR3JdK8NdBqJt0WTn+Eq+yPP"
+            "sha384": "sha384-38OV4vQye+EP1mjbdIyXEdgGMhxyuwRxgz1Dh2MLPrqnjiv6ls/ngtOAGsKhhKCl"
         },
         "modules/support.min.js": {
             "bytes": 7926,
