@@ -10,8 +10,12 @@ build:
   stage: build
   image: php:8.3-cli
   script:
-    - php tools/build.php          # valida a minificacao (falha o pipeline se quebrar)
-    - git diff --quiet -- dist || (echo "dist/ desatualizado: rode php tools/build.php e faca commit" && exit 1)
+    - php tools/build.php
+    - |
+      if ! git diff --quiet -- dist; then
+        echo "dist/ desatualizado - rode php tools/build.php e faca commit"
+        exit 1
+      fi
 
 publicar:
   stage: release
@@ -22,7 +26,11 @@ publicar:
     - apt-get update -qq && apt-get install -y -qq curl >/dev/null
   script:
     - VERSAO="${CI_COMMIT_TAG#v}"
-    - grep -q "version: '$VERSAO'" src/core.js || (echo "src/core.js nao esta na versao $VERSAO" && exit 1)
+    - |
+      if ! grep -q "version: '$VERSAO'" src/core.js; then
+        echo "src/core.js nao esta na versao $VERSAO"
+        exit 1
+      fi
     - sh tools/empacotar.sh "$VERSAO" out
     - |
       for f in out/*; do
