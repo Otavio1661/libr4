@@ -1,5 +1,5 @@
 {
-    "versao": "2.1.0",
+    "versao": "2.1.2",
     "modulos": [
         "core",
         "support",
@@ -37,19 +37,19 @@
     ],
     "arquivos": {
         "libr4.min.js": {
-            "bytes": 981802,
-            "gzip": 327583,
-            "sha384": "sha384-RqLkyX5TAGFtbOpImIPN/TBMaIK4PvEU42G7lk1YYJW+g9xMs+Q8vA9vMd2oilK4"
+            "bytes": 982124,
+            "gzip": 327741,
+            "sha384": "sha384-8S9hGbc9xy2540lId9RXzMSIuNWmjbmGUda56aNztqIAk7cofaO/xFtKDBmwPWvA"
         },
         "libr4.min.css": {
             "bytes": 82897,
             "gzip": 15879,
-            "sha384": "sha384-W9gw0m5bD04RljwZlVnBqQtRXGoCVNu3VHqEdFjjISzmMAIjRKijYpIl1zgYo7WI"
+            "sha384": "sha384-rlALhNkgZn8GJdCeXKNLhb0Bd1ANddmc9ZECoK3jzit3zMEe6My00Au8g6Nla1Yw"
         },
         "modules/core.min.js": {
             "bytes": 9736,
             "gzip": 4255,
-            "sha384": "sha384-7D0TZCnHb9hsBIRTy82tU17uON/Hunftu/OqJs0lDkzI5xYVbZxJyH3q8hXPfW0C"
+            "sha384": "sha384-kziJQjipiu00LOZSBvKWZ6lX0zjx4fLYlb4TCTdXbpDx05489xlYvJrA9gZyjZPr"
         },
         "modules/support.min.js": {
             "bytes": 7926,
@@ -67,9 +67,9 @@
             "sha384": "sha384-R74v6wapaY/O3hTkyGAm+Ngoti4oiPGyqn+VUAQ4rYvBD5IAEmJTE1sVlQGSFIm2"
         },
         "modules/components.min.js": {
-            "bytes": 81098,
-            "gzip": 26213,
-            "sha384": "sha384-nEA01fT1O1wgIbldh+CujEbjjGjdSclGfbCpTv9py934/B7iK3/1QgFn943960p0"
+            "bytes": 81174,
+            "gzip": 26250,
+            "sha384": "sha384-j49qgbKa6WitxaR0++/p5u8/47mwhGP8CtMFIbBL39YQWI4dHwbZP567gLCVca+1"
         },
         "modules/declarative.min.js": {
             "bytes": 19122,
@@ -87,9 +87,9 @@
             "sha384": "sha384-eOGJQ+UaSQC7n1qybv+rKc99rYYyq3peXtp3CKavGv/kkxYmZfA+JZ32Wa1Vtgmk"
         },
         "modules/icons.min.js": {
-            "bytes": 9998,
-            "gzip": 4490,
-            "sha384": "sha384-DEluIhKUPytZUxQN5Y2C6Uxh7j5dqIhdWWTzaMEcmeDBkWZxYs/4cjkWV+BywpOd"
+            "bytes": 10244,
+            "gzip": 4600,
+            "sha384": "sha384-beoxCVsC7vHIjvjM+5/jSdcZI3SDpH8xko7LEeRnc64zsTcrvEo0rLueHVzAbDWC"
         },
         "modules/form.min.js": {
             "bytes": 86657,

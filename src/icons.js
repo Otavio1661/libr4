@@ -100,7 +100,10 @@
     dollar: 'M12 3v18M16.5 7.5C15.5 6.5 14 6 12 6c-2.5 0-4.5 1-4.5 3s2 2.6 4.5 3 4.5 1 4.5 3-2 3-4.5 3c-2 0-3.5-.6-4.5-1.5',
     message: 'M4 5h16v11H10l-4 4v-4H4z',
     pin: 'M12 21s-6-6-6-11a6 6 0 0 1 12 0c0 5-6 11-6 11zM12 8a2 2 0 1 0 0 4 2 2 0 1 0 0-4z',
-    bolt: 'M13 3L5 13.5h6L10 21l8-10.5h-6z'
+    bolt: 'M13 3L5 13.5h6L10 21l8-10.5h-6z',
+    sparkles: 'M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM19 3v4M17 5h4M5 17v4M3 19h4',
+    logout: 'M9 4H5v16h4M16 8l4 4-4 4M20 12H9',
+    scissors: 'M6 3a3 3 0 1 0 0 6 3 3 0 1 0 0-6zM6 15a3 3 0 1 0 0 6 3 3 0 1 0 0-6zM8.1 8.1L20 20M8.1 15.9L20 4'
   };
   const MAP = Object.assign(Object.create(null), D);
   const FALLBACK = 'M12 3a9 9 0 1 0 0 18 9 9 0 1 0 0-18z';   // círculo neutro (nome desconhecido)

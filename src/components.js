@@ -666,7 +666,7 @@
       return c.actions.map((a, i) => {
         const b = el('button', { type: 'button', class: 'r4-btn r4-grid-act' + (a.variant ? ' r4-btn-' + a.variant : ''), 'data-act': i, tabindex: '-1',
           title: a.title || a.text || null, 'aria-label': a.text || a.title || 'Ação' },
-          [a.icon ? el('span', { class: 'r4-ico', 'aria-hidden': 'true', text: a.icon }) : null, a.text && !(a.icon && a.iconOnly) ? el('span', { text: a.text }) : null]);
+          [a.icon ? (() => { const ic = el('span', { class: 'r4-ico', 'aria-hidden': 'true' }); R4.icon.fill(ic, a.icon); return ic; })() : null, a.text && !(a.icon && a.iconOnly) ? el('span', { text: a.text }) : null]);
         const rc = a['r4-click'] || a.r4Click;
         if (rc) b.setAttribute('r4-click', fillTpl(rc, row));
         if (a['r4-confirm'] || a.confirm) b.setAttribute('r4-confirm', fillTpl(a['r4-confirm'] || a.confirm, row));
@@ -1528,7 +1528,7 @@
       { name: 'coluna.sortable / hidden / resizable', type: 'boolean', desc: 'sortable:false não ordena; hidden começa oculta (volta pelo menu de colunas); resizable:false impede arrastar.' },
       { name: 'coluna.editable', type: "true | 'number' | 'date' | 'text' | {options:[...], type}", desc: 'Edição na célula: duplo clique, Enter ou F2 abre; Enter/Tab/sair confirma; Esc cancela. options aceita valores ou {value,text}/{valor,texto}.' },
       { name: 'coluna.summary', type: "'sum'|'avg'|'count'|'min'|'max'|fn(valores, linhas, coluna)", desc: 'Rodapé de resumo, calculado sobre as linhas filtradas (no modo remoto, sobre a página carregada) e formatado com format.' },
-      { name: 'coluna.actions', type: "Array<{text, icon, title, variant, handler(linha, grid, ev), 'r4-click', 'r4-confirm'}>", desc: 'Coluna de botões. Em r4-click/r4-confirm, {campo} vira o valor da linha (ex.: "toast:Abrir {nome}").' },
+      { name: 'coluna.actions', type: "Array<{text, icon (nome de ícone R4.icon ou texto), title, variant, handler(linha, grid, ev), 'r4-click', 'r4-confirm'}>", desc: 'Coluna de botões. Em r4-click/r4-confirm, {campo} vira o valor da linha (ex.: "toast:Abrir {nome}").' },
       { name: 'data', type: 'Array<object>', default: '[]', desc: 'Registros.' },
       { name: 'pageSize', type: 'number', default: '0', desc: 'Linhas por página (0 = sem paginação; no modo remoto o padrão é 25).' },
       { name: 'filter', type: 'boolean', default: 'true', desc: 'Barra de filtro (busca em todas as colunas, com atraso de digitação).' },
