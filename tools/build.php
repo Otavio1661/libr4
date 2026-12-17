@@ -13,6 +13,7 @@
  * A lista de modulos vem de public/libr4/libr4.js (nunca fixa aqui).
  */
 declare(strict_types=1);
+ini_set('memory_limit', '512M');   // o build completo passa de 128 MB ao tokenizar tudo
 
 final class R4MinJs
 {

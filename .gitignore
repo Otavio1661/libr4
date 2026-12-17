@@ -1,3 +1,4 @@
 dist-custom/
 node_modules/
 dist-casamento/
+.pk/

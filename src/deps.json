@@ -10,7 +10,9 @@
   "support"
  ],
  "components": [
-  "core"
+  "core",
+  "support",
+  "net"
  ],
  "declarative": [
   "core",
@@ -30,6 +32,8 @@
  ],
  "form": [
   "core",
+  "support",
+  "net",
   "components",
   "declarative",
   "quick"

@@ -20,7 +20,8 @@ const deps = {};
 for (let i = 1; i < mods.length; i++) {
   const m = mods[i], before = mods.slice(0, i);
   const st = new Set(['core']);
-  for (const o of before) if (new RegExp('\\bR4\\.' + o + '\\b').test(code[m])) st.add(o);
+  const ALIAS = { http: 'net' };   // R4.http vive no modulo net
+  for (const o of before) if (new RegExp('\\bR4\\.' + o + '\\b').test(code[m]) || Object.keys(ALIAS).some(a => ALIAS[a] === o && new RegExp('\\bR4\\.' + a + '\\b').test(code[m]))) st.add(o);
   let keep = before.filter(x => st.has(x));
   if (!(await ok([...keep, m].map(x => x)))) {
     keep = [...before];

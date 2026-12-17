@@ -1664,12 +1664,27 @@
     confirm(title, text, cb) {
       return R4.create({ xtype: 'window', title, html: '<p>' + esc(text) + '</p>', width: 380,
         buttons: [{ text: T('r4.cancel', 0, 'Cancelar'), handler: () => cb && cb(false) }, { text: T('r4.yes', 0, 'Sim'), variant: 'primary', handler: () => cb && cb(true) }] }).show();
+    },
+    /** Pede um texto. cb(texto) ao confirmar (não vazio) ou cb(null) ao cancelar/fechar. */
+    prompt(title, label, value, cb) {
+      let done = false;
+      const end = v => { if (!done) { done = true; cb && cb(v); } };
+      const f = R4.create({ xtype: 'textfield', label: label || '', value: value == null ? '' : String(value), renderTo: null });
+      const ok = () => { const v = String(f.getValue() == null ? '' : f.getValue()).trim(); if (!v) return; end(v); win.close(); };
+      const win = R4.create({ xtype: 'window', title, width: 380, items: [f],
+        buttons: [{ text: T('r4.cancel', 0, 'Cancelar'), handler: () => end(null) }, { text: T('r4.ok', 0, 'OK'), variant: 'primary', close: false, handler: ok }] });
+      win.on('close', () => end(null));
+      f.on('enter', ok);
+      win.show();
+      const inp = win.el.querySelector('input'); if (inp) { inp.focus(); inp.select && inp.select(); }
+      return win;
     }
   }, {
     title: 'R4.msg', group: 'Núcleo', description: 'Atalhos de diálogo baseados em window.',
     props: [
       { name: 'alert(titulo, texto, cb)', type: 'window', desc: 'Mensagem com OK.' },
-      { name: 'confirm(titulo, texto, cb(bool))', type: 'window', desc: 'Pergunta Sim/Cancelar.' }
+      { name: 'confirm(titulo, texto, cb(bool))', type: 'window', desc: 'Pergunta Sim/Cancelar.' },
+      { name: 'prompt(titulo, rotulo, valor, cb(texto|null))', type: 'window', desc: 'Pede um texto (Enter confirma). cb recebe o texto aparado ou null ao cancelar.' }
     ]
   });
   R4.msg = R4.modules.msg.api;

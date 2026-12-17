@@ -270,13 +270,14 @@
       maxSize: 15 * MB, maxDimension: 12000, maxPixels: 64e6
     },
     build() {
+      const G = (name, glyph) => { const sp = el('span', { 'aria-hidden': 'true' }); if (R4.icon && R4.icon.has && R4.icon.has(name)) R4.icon.fill(sp, name); else sp.textContent = glyph; return sp; };
       const id = this.id, B = (cls, glyph, key, fb) => {
-        const b = el('button', { type: 'button', class: 'r4-btn r4-ie-btn ' + cls }, [el('span', { 'aria-hidden': 'true', text: glyph })]);
+        const b = el('button', { type: 'button', class: 'r4-btn r4-ie-btn ' + cls }, [G(glyph[0], glyph[1])]);
         tx(b, 'r4.imageeditor.' + key, fb, 'aria-label'); tx(b, 'r4.imageeditor.' + key, fb, 'title');
         return b;
       };
       const BL = (cls, glyph, key, fb) => {
-        const b = el('button', { type: 'button', class: 'r4-btn r4-ie-btn ' + cls }, [el('span', { 'aria-hidden': 'true', text: glyph }), tx(el('span', { class: 'r4-ie-lbl' }), 'r4.imageeditor.' + key, fb)]);
+        const b = el('button', { type: 'button', class: 'r4-btn r4-ie-btn ' + cls }, [G(glyph[0], glyph[1]), tx(el('span', { class: 'r4-ie-lbl' }), 'r4.imageeditor.' + key, fb)]);
         tx(b, 'r4.imageeditor.' + key, fb, 'title');
         return b;
       };
@@ -290,14 +291,14 @@
       this.stage = el('div', { class: 'r4-ie-stage', tabindex: '0', role: 'application', 'aria-describedby': id + '-help', style: { height: (num(this.height, 360)) + 'px' } }, [this.cv, this.emptyEl]);
       tx(this.stage, 'r4.imageeditor.area', 'Área de edição da imagem', 'aria-label');
       this.help = tx(el('p', { class: 'r4-ie-help', id: id + '-help' }), 'r4.imageeditor.help', 'Arraste para mover a imagem. Use a roda do mouse, a pinça (toque) ou as teclas + e − para ampliar, [ e ] para girar 90° e as setas para mover (Shift: passo de 1 px).');
-      this.zOut = B('r4-ie-zo', '−', 'zoomOut', 'Diminuir o zoom');
-      this.zIn = B('r4-ie-zi', '+', 'zoomIn', 'Aumentar o zoom');
+      this.zOut = B('r4-ie-zo', ['minus', '−'], 'zoomOut', 'Diminuir o zoom');
+      this.zIn = B('r4-ie-zi', ['plus', '+'], 'zoomIn', 'Aumentar o zoom');
       this.zoomR = el('input', { type: 'range', class: 'r4-ie-range', min: '1', max: String(num(this.maxZoom, 5)), step: '0.01', value: '1' });
       tx(this.zoomR, 'r4.imageeditor.zoom', 'Zoom', 'aria-label');
-      this.rotL = B('r4-ie-rl', '⟲', 'rotateL', 'Girar 90° à esquerda');
-      this.rotR = B('r4-ie-rr', '⟳', 'rotateR', 'Girar 90° à direita');
-      this.flipB = BL('r4-ie-fl', '⇋', 'flip', 'Espelhar');
-      this.resetB = BL('r4-ie-rs', '↺', 'reset', 'Redefinir');
+      this.rotL = B('r4-ie-rl', ['rotate-left', '⟲'], 'rotateL', 'Girar 90° à esquerda');
+      this.rotR = B('r4-ie-rr', ['rotate-right', '⟳'], 'rotateR', 'Girar 90° à direita');
+      this.flipB = BL('r4-ie-fl', ['flip', '⇋'], 'flip', 'Espelhar');
+      this.resetB = BL('r4-ie-rs', ['undo', '↺'], 'reset', 'Redefinir');
       const kids = [this.stage, this.help,
         el('div', { class: 'r4-ie-bar' }, [this.zOut, this.zoomR, this.zIn]),
         el('div', { class: 'r4-ie-bar r4-ie-bar2' }, [this.rotL, this.rotR, this.flipB, this.resetB])];
@@ -551,6 +552,8 @@
       { name: 'rotate(graus) / flip() / zoomTo(n) / reset() / setFine(graus) / setAspect(a) / setShape(s) / load(src) / destroy()', type: 'método', desc: 'Operações. destroy() libera o ImageBitmap, o canvas e todos os listeners.' },
       { name: 'getState() / getCrop() / isReady()', type: 'método', desc: 'Estado atual (rot, flip, fine, zoom, cx, cy), retângulo de origem do recorte e se há imagem pronta.' },
       { name: 'R4.imageeditor.open(arquivo, opções)', type: 'Promise<File | null>', desc: 'Abre o editor numa janela modal (Aplicar/Cancelar; Esc e clique fora cancelam; foco preso na janela). Resolve com o File editado ou null ao cancelar. Rejeita com mensagem clara se o arquivo for recusado (tipo, tamanho, dimensões).' },
+      { name: 'R4.imageeditor.fit(arquivo, {aspect, background, format, quality, maxWidth})', type: 'Promise<File>', desc: 'Imagem inteira dentro da moldura (sem cortar), com a cor background nas sobras. aspect vazio/0 = aspecto natural (só re-codifica e reduz). Sem EXIF/GPS.' },
+      { name: 'R4.imageeditor.edgeColor(arquivo)', type: 'Promise<string>', desc: 'Média das cores das bordas da imagem (#rrggbb): bom palpite de fundo para fit().' },
       { name: 'R4.imageeditor.check(arquivo, opções)', type: 'Promise<{kind, w, h, size}>', desc: 'Só valida (assinatura, tamanho, dimensões), sem decodificar. Rejeita com Error (code: badType, svg, tooBig, dims, pixels, decode, badSrc).' },
       { name: 'filedrop edit="image"', type: 'integração', desc: 'No <r4-filedrop edit="image" accept="image/*" aspect="1">, cada imagem aceita passa pelo editor antes de entrar na lista; cancelar descarta. O upload() envia o arquivo já editado.' },
       { name: 'ready / change / done / error', type: 'evento', desc: 'ready(cmp) depois de decodificar; done(cmp, blob, info) ao chamar apply(); change(cmp, estado) a cada ajuste (no máximo um por quadro); error(cmp, mensagem, código).' }
@@ -611,8 +614,48 @@
     ed.focus();
     return pr;
   }
+  const bitmapOf = f => createImageBitmap(f, { imageOrientation: 'from-image' });
+  const hex2 = n => Math.round(n).toString(16).padStart(2, '0');
+  /** Imagem INTEIRA dentro da moldura (sem cortar), com `background` nas sobras (letterbox). aspect 0/'' = aspecto natural, sem barras.
+   *  Re-codifica (sem EXIF/GPS) e respeita maxWidth/maxHeight. Promise<File>. Valida o arquivo como o open(). */
+  async function fit(file, o) {
+    o = Object.assign({ aspect: 0, background: '#000000', format: 'jpeg', quality: 0.86, maxWidth: 1600, maxHeight: 1600 }, o);
+    await check(file, o);
+    if (!canDecode()) throw err('support');
+    const bmp = await bitmapOf(file);
+    try {
+      const asp = parseAspect(o.aspect) || bmp.width / bmp.height;
+      let w = Math.max(bmp.width, bmp.height * asp), h = w / asp;
+      const k = Math.min(1, num(o.maxWidth, 1600) / w, num(o.maxHeight, 1600) / h);   // nunca amplia
+      w = Math.max(1, Math.round(w * k)); h = Math.max(1, Math.round(h * k));
+      const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      const ctx = cv.getContext('2d');
+      ctx.fillStyle = /^#[0-9a-f]{3,8}$/i.test(String(o.background)) ? o.background : '#000000';
+      ctx.fillRect(0, 0, w, h);
+      const sc = Math.min(w / bmp.width, h / bmp.height), dw = bmp.width * sc, dh = bmp.height * sc;
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(bmp, (w - dw) / 2, (h - dh) / 2, dw, dh);
+      const fmt = String(o.format).toLowerCase(), mime = FMT[fmt] || 'image/jpeg', ext = mime === 'image/png' ? 'png' : mime === 'image/webp' ? 'webp' : 'jpg';
+      const blob = await toBlob(cv, mime, clamp(num(o.quality, 0.86), 0.1, 1));
+      const base = String((o.name || file.name || 'imagem')).replace(/\.[^.]+$/, '');
+      const nome = (R4.sanitize && R4.sanitize.filename ? R4.sanitize.filename(base) : base) || 'imagem';
+      return new File([blob], nome + '.' + ext, { type: blob.type });
+    } finally { bmp.close && bmp.close(); }
+  }
+  /** Palpite da cor de fundo: média das bordas da imagem, como '#rrggbb'. Promise<string>. */
+  async function edgeColor(file) {
+    await check(file, {});
+    const bmp = await bitmapOf(file);
+    try {
+      const n = 32, cv = document.createElement('canvas'); cv.width = cv.height = n;
+      const ctx = cv.getContext('2d', { willReadFrequently: true }); ctx.drawImage(bmp, 0, 0, n, n);
+      const d = ctx.getImageData(0, 0, n, n).data; let r = 0, g = 0, b = 0, c = 0;
+      for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (x === 0 || y === 0 || x === n - 1 || y === n - 1) { const i = (y * n + x) * 4; r += d[i]; g += d[i + 1]; b += d[i + 2]; c++; }
+      return '#' + hex2(r / c) + hex2(g / c) + hex2(b / c);
+    } finally { bmp.close && bmp.close(); }
+  }
   Object.assign(R4.imageeditor, {
-    open, check, isImageLike,
+    open, check, isImageLike, fit, edgeColor,
     _math: { parseAspect, orient, mapPixel, frame, norm, rotate, flip, cropRect, outSize, jpegInfo, imageInfo, kindOf, tiffOrient, clamp },
     _prepare: prepare
   });

@@ -1,7 +1,7 @@
 /* libr4 / icons — SVG inline: herda cor (currentColor) e tamanho (1em) do texto ao redor */
 .r4-icon{flex:none;display:inline-block;vertical-align:-.125em;overflow:visible;pointer-events:none}
 .r4-icon:not([width]){width:1em;height:1em}
-.r4-iconc{display:inline-flex;align-items:center;line-height:1;vertical-align:middle}
+.r4-iconc{display:inline-flex;align-items:center;line-height:1;vertical-align:middle}.r4-iconc.r4-cmp{color:inherit}
 .r4-iconc .r4-icon{vertical-align:0}
 .r4-tool,.r4-x,.r4-arrow,.r4-select-arrow,.r4-legend-arrow,.r4-stat-arrow,.r4-dd-ico,.r4-fd-ico,.r4-ts-ico,.r4-es-ico,.r4-al-ico,.r4-ntf-ico,.r4-tline-mark,.r4-step-dot{line-height:1}
 .r4-arrow,.r4-select-arrow,.r4-legend-arrow{display:inline-flex;align-items:center;justify-content:center}
