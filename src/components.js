@@ -805,9 +805,10 @@
     _schedule() { if (!this._raf) this._raf = requestAnimationFrame(() => { this._raf = 0; !this._dead && this._paint(); }); },
     _onScroll() { if (this._v) this._schedule(); },
     _renderSummary(has) {
+      has = has && !this._err;   // carga falhou: total antigo ao lado do erro engana
       this.tfoot.hidden = !has;
       if (!has) return;
-      const view = this._err ? [] : this._view;
+      const view = this._view;
       const tr = el('tr', { class: 'r4-summary', 'aria-rowindex': this._count + 2 });
       if (this._multi) tr.append(el('td'));
       this._cols.forEach((c, j) => {

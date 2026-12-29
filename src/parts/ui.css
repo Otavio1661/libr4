@@ -120,6 +120,8 @@
 .r4-stat-note{color:var(--r4-mut)}
 .r4-stat[aria-busy="true"] .r4-stat-value{color:var(--r4-mut)}
 .r4-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--r4-stat-min,200px)),1fr));gap:12px}
+/* em cartão estreito o número diminui em vez de quebrar no meio ("R$ 1.440," / "00") */
+.r4-stats>.r4-stat{container-type:inline-size}.r4-stats>.r4-stat>.r4-stat-value{font-size:clamp(13px,12.5cqi,26px)}
 
 /* ---------- pagination ---------- */
 .r4-pgn{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}

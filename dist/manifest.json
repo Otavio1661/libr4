@@ -1,5 +1,5 @@
 {
-    "versao": "2.3.1",
+    "versao": "2.3.2",
     "modulos": [
         "core",
         "support",
@@ -37,19 +37,19 @@
     ],
     "arquivos": {
         "libr4.min.js": {
-            "bytes": 998094,
-            "gzip": 332637,
-            "sha384": "sha384-mQQvCkk+tr1hrj0l6lWNCMqmK3esoIiBPM3pXpNqhWuNHIcHaPjUZCSccTDg/2SG"
+            "bytes": 998101,
+            "gzip": 332640,
+            "sha384": "sha384-c4Qyl4DdobGoNh6XGFFlHWKSpFGOiWiz4Vw2mP+LdK84BxILFG/df9VGHymvNyVd"
         },
         "libr4.min.css": {
-            "bytes": 85258,
-            "gzip": 16292,
-            "sha384": "sha384-WXKEo9sqsVUkUKC/95VJ7HvZGJgqe2HI8GVy9IOXMKGyg2IKlIk13llH1NxxmLDK"
+            "bytes": 85373,
+            "gzip": 16338,
+            "sha384": "sha384-vK5dgDJ3ACMBL0/7/p1o4WZZEKYVh5/xrrzasNQ3+Wq5Tw6+ZSVaaYRCxONwPKKm"
         },
         "modules/core.min.js": {
             "bytes": 9736,
             "gzip": 4255,
-            "sha384": "sha384-ZuwfD5yYTKGB8pySZkAV54poi2JRfWcgzDLfAWiJXs+TxuvnNdoot0BYqguVyVO8"
+            "sha384": "sha384-0iVDhgzgC+prcU34W6Q0tUQpyFNGNro0BHfMV5BqHVXz5pt/h4u5WZbYNPBxO6Rw"
         },
         "modules/support.min.js": {
             "bytes": 7926,
@@ -67,9 +67,9 @@
             "sha384": "sha384-R74v6wapaY/O3hTkyGAm+Ngoti4oiPGyqn+VUAQ4rYvBD5IAEmJTE1sVlQGSFIm2"
         },
         "modules/components.min.js": {
-            "bytes": 82875,
-            "gzip": 26828,
-            "sha384": "sha384-/KuQdo4O0GMu0j0E358c/pklzyJqBV4JQdKtq2eicRKw4irXLvUKOoz+t4qp/nvy"
+            "bytes": 82882,
+            "gzip": 26830,
+            "sha384": "sha384-TJQ2JyYpbXp+RxOaiatCLsGYd8Lh8O1V+SNAJ3C2uz8zKeJehgazdYmhWTqDlv9z"
         },
         "modules/declarative.min.js": {
             "bytes": 19122,
