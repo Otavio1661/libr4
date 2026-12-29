@@ -1,5 +1,5 @@
 {
-    "versao": "2.3.0",
+    "versao": "2.3.1",
     "modulos": [
         "core",
         "support",
@@ -37,19 +37,19 @@
     ],
     "arquivos": {
         "libr4.min.js": {
-            "bytes": 997626,
-            "gzip": 332465,
-            "sha384": "sha384-FQcp7DB6n8h6ily6XC587SKkClvt3MQPt59+kV5fsdOCwoz1ftbl6sVJPv4U2670"
+            "bytes": 998094,
+            "gzip": 332637,
+            "sha384": "sha384-mQQvCkk+tr1hrj0l6lWNCMqmK3esoIiBPM3pXpNqhWuNHIcHaPjUZCSccTDg/2SG"
         },
         "libr4.min.css": {
-            "bytes": 85049,
-            "gzip": 16253,
-            "sha384": "sha384-Jw6ejpOiwJkL2F3jkdg9BtFdu3c+epqMiO/YSbXdSZqG4rJlhoa+5P3vOifwaV4G"
+            "bytes": 85258,
+            "gzip": 16292,
+            "sha384": "sha384-WXKEo9sqsVUkUKC/95VJ7HvZGJgqe2HI8GVy9IOXMKGyg2IKlIk13llH1NxxmLDK"
         },
         "modules/core.min.js": {
             "bytes": 9736,
             "gzip": 4255,
-            "sha384": "sha384-MzoakWw8xeDheGtTmC/8uB15eVrt/XPWAEZDd4ZH84HKE5ilFc7Yeg6gz8qijs1s"
+            "sha384": "sha384-ZuwfD5yYTKGB8pySZkAV54poi2JRfWcgzDLfAWiJXs+TxuvnNdoot0BYqguVyVO8"
         },
         "modules/support.min.js": {
             "bytes": 7926,
@@ -67,9 +67,9 @@
             "sha384": "sha384-R74v6wapaY/O3hTkyGAm+Ngoti4oiPGyqn+VUAQ4rYvBD5IAEmJTE1sVlQGSFIm2"
         },
         "modules/components.min.js": {
-            "bytes": 82286,
-            "gzip": 26605,
-            "sha384": "sha384-CxLcGzTDfBu0FAgbnWgZZO+RddOc2kaJyTidu0yYjqQksdhOLbwkYUOEY2pwXSua"
+            "bytes": 82875,
+            "gzip": 26828,
+            "sha384": "sha384-/KuQdo4O0GMu0j0E358c/pklzyJqBV4JQdKtq2eicRKw4irXLvUKOoz+t4qp/nvy"
         },
         "modules/declarative.min.js": {
             "bytes": 19122,
@@ -112,9 +112,9 @@
             "sha384": "sha384-V7e1kNuuyiVjXCnSmKU659i1bewHqG8dAp41aSvNd9Bm6AzRSEHcbG2njmBQqJ6l"
         },
         "modules/ui.min.js": {
-            "bytes": 76396,
-            "gzip": 23672,
-            "sha384": "sha384-+VsCTJzcxE9SPmTdrbnbGSm0JEvDbznNIHvaGfiOMnkfRl/ViWn2rsi5RA+IntRO"
+            "bytes": 76275,
+            "gzip": 23623,
+            "sha384": "sha384-xUvgwmIvhk2VXRD4LvWEJXmIy4mnBXtN/pUNTvtOTBOssnJSrnVX8VMLnvHCTTZ/"
         },
         "modules/chart.min.js": {
             "bytes": 56144,

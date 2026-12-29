@@ -601,7 +601,7 @@
       { name: 'setItems(lista) / setActive(id) / setBadge(id, n)', type: 'método', desc: 'Atualizações.' },
       { name: 'open() / close() / toggle()', type: 'método', desc: 'Gaveta no celular (abaixo de 860px o menu sai da tela).' }
     ],
-    events: [{ name: 'select', args: '(sidenav, item, evento)', desc: 'Clique em um item.' }, { name: 'open / close', args: '(sidenav)', desc: 'Gaveta aberta ou fechada.' }]
+    events: ['select', 'open', 'close']
   });
 
   /* ================================================================ *

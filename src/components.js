@@ -1596,10 +1596,11 @@
   };
 
   /* ================= window ================= */
+  const abertas = [];   // janelas na ordem em que abriram: Esc fecha só a de cima
   R4.define('window', {
-    config: { title: '', html: '', items: [], buttons: [], width: 420, modal: true, closable: true, closeAction: 'destroy' },
+    config: { title: '', html: '', items: [], buttons: [], width: 420, modal: true, closable: true, maskClose: true, closeAction: 'destroy' },
     build() {
-      const win = el('div', { class: 'r4-window', style: { width: this.width + 'px' }, role: 'dialog' });
+      const win = el('div', { class: 'r4-window', style: { width: this.width + 'px' }, role: 'dialog', 'aria-modal': 'true', 'aria-label': this.title || null });
       const head = el('div', { class: 'r4-header' }, [el('span', { class: 'r4-title', text: this.title })]);
       if (this.closable) head.append(tx(R4.util.icon(el('span', { class: 'r4-tool', onclick: () => this.close() }), 'close'), 'r4.close', 'Fechar', 'title'));
       this.body = el('div', { class: 'r4-body r4-pad' });
@@ -1613,26 +1614,40 @@
       }
       this._win = win;
       const mask = el('div', { class: 'r4-mask' }, [win]);
-      mask.addEventListener('mousedown', ev => { if (ev.target === mask && this.closable) this.close(); });
-      this._esc = ev => { if (ev.key === 'Escape' && this.closable) this.close(); };
+      mask.addEventListener('mousedown', ev => { if (ev.target === mask && this.closable && this.maskClose) this.close(); });
+      this._esc = ev => {
+        if (ev.key !== 'Escape' || ev._r4win || abertas.filter(w => !w.el.hidden).pop() !== this) return;
+        ev._r4win = true;   // a mesma tecla não fecha também a janela de baixo
+        if (this.closable) this.close();
+      };
       return mask;
     },
     show() {
       if (!this.rendered) this.render(document.body);
       this.el.hidden = false;
+      this._sair(); abertas.push(this);
       document.addEventListener('keydown', this._esc);
       this.fire('show', this); return this;
     },
+    _sair() {
+      const i = abertas.indexOf(this); if (i >= 0) abertas.splice(i, 1);
+      document.removeEventListener('keydown', this._esc);
+    },
+    destroy() {
+      R4.Component.prototype.destroy.call(this);
+      if (this._destroyed) this._sair();
+    },
     close() {
-      document.removeEventListener('keydown', this._esc); this.fire('close', this);
+      this._sair(); this.fire('close', this);
       this.closeAction === 'hide' ? (this.el.hidden = true) : this.destroy();
     }
   }, {
-    title: 'window', description: 'Janela modal com título, corpo, botões no rodapé. Fecha com Esc, clique fora ou ×.',
+    title: 'window', description: 'Janela modal com título, corpo, botões no rodapé. Fecha com Esc (só a de cima), clique fora ou ×. Conteúdo maior que a tela rola dentro do corpo.',
     props: [
       { name: 'title / html / items', type: 'mixed', desc: 'Conteúdo da janela. title é texto; html é HTML CONFIÁVEL (escape dados com R4.util.esc ou use R4.html). Para mensagem com dado de fora use R4.msg.alert (escapa).' },
       { name: 'buttons', type: 'Array<{text,handler,variant,close}>', default: '[]', desc: 'Botões do rodapé; fecham a janela, exceto close:false.' },
       { name: 'width', type: 'number', default: '420', desc: 'Largura em px.' },
+      { name: 'maskClose', type: 'boolean', default: 'true', desc: 'false: clicar fora não fecha (use em formulários, para não perder o que foi digitado).' },
       { name: 'closeAction', type: "'destroy'|'hide'", default: "'destroy'", desc: 'hide mantém a janela para reabrir com show().' },
       { name: 'show() / close()', type: 'método', desc: 'Abre e fecha.' }
     ],

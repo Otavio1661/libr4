@@ -138,7 +138,8 @@
 
 /* window */
 .r4-mask{position:fixed;inset:0;z-index:1000;background:rgba(10,14,30,.5);display:flex;align-items:center;justify-content:center;padding:16px}
-.r4-window{max-width:100%;background:var(--r4-panel);color:var(--r4-txt);border:1px solid var(--r4-line);border-radius:var(--r4-radius);box-shadow:0 20px 50px rgba(0,0,0,.35);overflow:hidden;font:14px/1.5 var(--r4-font)}
+.r4-window>.r4-header,.r4-window>.r4-foot{flex:none}.r4-window>.r4-body{flex:0 1 auto;min-height:0;overflow:auto}
+.r4-window{display:flex;flex-direction:column;max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px);max-width:100%;background:var(--r4-panel);color:var(--r4-txt);border:1px solid var(--r4-line);border-radius:var(--r4-radius);box-shadow:0 20px 50px rgba(0,0,0,.35);overflow:hidden;font:14px/1.5 var(--r4-font)}
 .r4-foot{display:flex;justify-content:flex-end;gap:8px;padding:10px 14px;background:var(--r4-head);border-top:1px solid var(--r4-line)}
 
 /* utilitários de documentação */
