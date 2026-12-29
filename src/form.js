@@ -645,7 +645,8 @@
     { name: 'src', type: 'string', default: "''", desc: 'URL (GET) das opções: array ou {retorno|data|rows}. reload() busca de novo.' },
     { name: 'root', type: 'string', default: "''", desc: 'Caminho até a lista dentro da resposta (ex.: "planos" em opcoes.json).' },
     { name: 'valueField / textField', type: 'string', default: "''", desc: 'Chaves do valor e do texto quando não forem valor/value/id e texto/text/label/nome.' },
-    { name: 'setOptions(lista) / getOptions() / load(url)', type: 'método', desc: 'Troca, lê ou carrega as opções.' }
+    { name: 'setOptions(lista) / getOptions() / load(url)', type: 'método', desc: 'Troca, lê ou carrega as opções.' },
+    { name: 'searchUrl / searchParam / searchDelay / minChars', type: 'string / string / number / number', default: "'' / 'q' / 250 / 0", desc: 'Select com busca no servidor (precisa de searchable): a cada digitação chama GET searchUrl?q=texto (atraso searchDelay ms; só a partir de minChars letras) e mostra o que voltar. A opção já escolhida continua com o texto certo mesmo fora da lista. Atributos: search-url, search-param, search-delay, min-chars. setSelected(valor, texto) escolhe um valor informando o texto (para editar um registro).' }
   ];
 
   /* =====================================================================
@@ -654,7 +655,7 @@
   R4.define('select', Object.assign({}, Options, {
     extend: 'field',
     config: Object.assign({}, OPT_CFG, { placeholder: '', searchable: false, multiple: false, maxItems: 0, clearable: false,
-      emptyText: '', searchPlaceholder: '', maxVisible: 300 }),   // '' = texto padrão no idioma atual
+      emptyText: '', searchPlaceholder: '', maxVisible: 300, searchUrl: '', searchParam: 'q', searchDelay: 250, minChars: 0 }),   // '' = texto padrão no idioma atual
     _ph() { return this.placeholder || T('r4.form.select', 0, 'Selecione...'); },
     relocalize() { this._renderDisplay && this._renderDisplay(); this._open && this._renderList && this._renderList(this._active); },
     _reqKey: 'requiredChoice',
@@ -688,10 +689,11 @@
         this.search = el('input', { class: 'r4-input r4-select-search', type: 'text', role: 'combobox', autocomplete: 'off',
           'aria-autocomplete': 'list', 'aria-expanded': 'true', 'aria-controls': ids.list, placeholder: this.searchPlaceholder || T('r4.search', 0, 'Buscar...'),
           'aria-label': this.label ? T('r4.form.searchIn', { label: this.label }, 'Buscar em ' + this.label) : T('r4.form.searchAria', 0, 'Buscar') });
-        this.search.addEventListener('input', () => { this._q = this.search.value; this._renderList(0); });
+        this.search.addEventListener('input', () => { this._q = this.search.value; if (this.searchUrl) this._remoteSearch(this._q); else this._renderList(0); });
         this.search.addEventListener('keydown', ev => this._key(ev));
         kids.push(this.search);
       }
+      if (this.searchUrl && !this.search) R4.warn('<r4-select search-url> precisa de "searchable" para mostrar o campo de busca.');
       kids.push(this.list, this.note);
       this.pop = el('div', { class: 'r4-select-pop', hidden: true }, kids);
       // clicar na lista não tira o foco do campo (evita blur antes da escolha)
@@ -724,7 +726,44 @@
       return s.split(',').map(x => x.trim()).filter(Boolean);
     },
     _isSel(v) { return this.multiple ? this._val.includes(v) : this._val === v; },
-    _textOf(v) { const o = this.opts.find(x => x.value === v); return o ? o.text : v; },
+    _textOf(v) { const o = this.opts.find(x => x.value === v) || (this._cache && this._cache[v]); return o ? o.text : v; },
+    /** Escolhe um valor já informando o texto (útil com search-url, quando a opção não veio da busca): setSelected('12', 'Maria'). */
+    setSelected(value, text) {
+      value = String(value == null ? '' : value);
+      this._cache = this._cache || {};
+      if (value !== '') this._cache[value] = { value, text: text == null ? value : String(text) };
+      return this.setValue(value);
+    },
+    /** Busca no servidor (search-url): GET search-url?q=texto, com atraso (search-delay) e descarte de respostas antigas. */
+    _remoteSearch(q) {
+      clearTimeout(this._rsT);
+      this._rsT = setTimeout(() => this._remoteRun(q), q === '' ? 0 : Math.max(0, +this.searchDelay || 0));
+    },
+    async _remoteRun(q) {
+      if (!this.searchUrl || this._destroyed) return;
+      const seq = this._rsSeq = (this._rsSeq || 0) + 1;
+      if (q.trim().length < (+this.minChars || 0)) { this.opts = []; this._loading = false; this._loadFailed = false; this._renderList(0); return; }
+      this._loading = true; this._loadFailed = false; this._renderList(0);
+      try {
+        const u = this.searchUrl + (this.searchUrl.includes('?') ? '&' : '?') + encodeURIComponent(this.searchParam || 'q') + '=' + encodeURIComponent(q.trim());
+        const r = await R4.http.request(u, { method: 'GET', encrypt: false });
+        if (seq !== this._rsSeq || this._destroyed) return;
+        let rows = r;
+        if (this.root) rows = String(this.root).split('.').reduce((o, k) => (o == null ? o : o[k]), r);
+        else if (!Array.isArray(r)) rows = r && (r.retorno || r.data || r.rows);
+        this.options = Array.isArray(rows) ? rows : [];
+        this.opts = normOptions(this.options, this.valueField, this.textField);
+        this._cache = this._cache || {};
+        this.opts.forEach(o => { this._cache[o.value] = o; });
+        this._loading = false;
+        this.fire('load', this, this.getOptions());
+      } catch (e) {
+        if (seq !== this._rsSeq || this._destroyed) return;
+        this._loading = false; this._loadFailed = true; this.fire('loaderror', this, e);
+      }
+      this._renderDisplay();
+      if (this._open) this._renderList(0);
+    },
     getValue() { return this.multiple ? this._val.slice() : this._val; },
     setValue(v) {
       this._val = this._parse(v);
@@ -735,7 +774,7 @@
     },
     /** Opção(ões) selecionada(s): {value, text} ou array */
     getSelected() {
-      const pick = v => this.opts.find(o => o.value === v) || { value: v, text: v };
+      const pick = v => this.opts.find(o => o.value === v) || (this._cache && this._cache[v]) || { value: v, text: v };
       return this.multiple ? this._val.map(pick) : (this._val ? pick(this._val) : null);
     },
     getText() { const s = this.getSelected(); return Array.isArray(s) ? s.map(o => o.text).join(', ') : (s ? s.text : ''); },
@@ -760,7 +799,7 @@
     _optId(i) { return this._ids().list + '-' + i; },
     _renderList(active) {
       const q = fold(this._q.trim());
-      const all = q ? this.opts.filter(o => fold(o.text).includes(q)) : this.opts;
+      const all = q && !this.searchUrl ? this.opts.filter(o => fold(o.text).includes(q)) : this.opts;
       this._view = all.slice(0, Math.max(1, this.maxVisible));
       const frag = document.createDocumentFragment();
       this._view.forEach((o, i) => {
@@ -801,6 +840,7 @@
       this.el.classList.add('r4-open');
       const first = this.opts.findIndex(o => this._isSel(o.value));
       this._renderList(first < 0 ? 0 : Math.min(first, this.maxVisible - 1));
+      if (this.searchUrl) this._remoteRun('');
       this._position();
       document.addEventListener('mousedown', this._outside, true);
       document.addEventListener('touchstart', this._outside, true);
@@ -1202,6 +1242,81 @@
       { name: 'min / max', type: "'AAAA-MM-DD'", default: "''", desc: 'Limites (o seletor respeita e a validação confere).' },
       ...fieldDocs.filter(p => p.name !== 'value'),
       { name: 'getDate()', type: 'Date|null', desc: 'Valor como objeto Date local.' }
+    ],
+    events: fieldEvents
+  });
+
+  /* =====================================================================
+   * daterangefield — período (de / até) com atalhos
+   * ===================================================================== */
+  const pad2 = n => String(n).padStart(2, '0');
+  const isoOf = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+  const rangeParse = v => {
+    if (v && typeof v === 'object' && !Array.isArray(v)) return { de: toIso(v.de || v.from || ''), ate: toIso(v.ate || v.to || '') };
+    if (Array.isArray(v)) return { de: toIso(v[0] || ''), ate: toIso(v[1] || '') };
+    const p = String(v ?? '').split('/');
+    return { de: p[0] && ISO.test(p[0]) ? p[0] : '', ate: p[1] && ISO.test(p[1]) ? p[1] : '' };
+  };
+  const PRESETS = {
+    hoje: () => { const d = new Date(); return [isoOf(d), isoOf(d)]; },
+    '7d': () => { const d = new Date(), a = new Date(); a.setDate(a.getDate() - 6); return [isoOf(a), isoOf(d)]; },
+    '30d': () => { const d = new Date(), a = new Date(); a.setDate(a.getDate() - 29); return [isoOf(a), isoOf(d)]; },
+    mes: () => { const d = new Date(); return [isoOf(new Date(d.getFullYear(), d.getMonth(), 1)), isoOf(new Date(d.getFullYear(), d.getMonth() + 1, 0))]; },
+    mesant: () => { const d = new Date(); return [isoOf(new Date(d.getFullYear(), d.getMonth() - 1, 1)), isoOf(new Date(d.getFullYear(), d.getMonth(), 0))]; },
+    ano: () => { const d = new Date(); return [isoOf(new Date(d.getFullYear(), 0, 1)), isoOf(new Date(d.getFullYear(), 11, 31))]; }
+  };
+  const PRESET_TXT = { hoje: ['r4.form.rngToday', 'Hoje'], '7d': ['r4.form.rng7', '7 dias'], '30d': ['r4.form.rng30', '30 dias'],
+    mes: ['r4.form.rngMonth', 'Este mês'], mesant: ['r4.form.rngPrev', 'Mês anterior'], ano: ['r4.form.rngYear', 'Este ano'] };
+  R4.define('daterangefield', {
+    extend: 'field',
+    config: { min: '', max: '', presets: 'hoje,7d,mes,mesant', fromLabel: '', toLabel: '', clearable: true },
+    build() {
+      const ids = this._ids(), v = rangeParse(this.value);
+      const mk = (cls, id, val, lab) => el('input', { class: 'r4-input r4-date ' + cls, id, type: 'date', value: val,
+        min: this.min ? toIso(this.min) : null, max: this.max ? toIso(this.max) : null, 'aria-label': lab,
+        oninput: () => this._rChanged(), onchange: () => this._rChanged() });
+      const lf = this.fromLabel || T('r4.form.rngFrom', 0, 'De'), lt = this.toLabel || T('r4.form.rngTo', 0, 'Até');
+      this.inFrom = mk('r4-range-from', ids.input, v.de, lf);
+      this.inTo = mk('r4-range-to', ids.input + '-to', v.ate, lt);
+      const kids = [el('span', { class: 'r4-range-lab', text: lf }), this.inFrom, el('span', { class: 'r4-range-lab', text: lt }), this.inTo];
+      this.input = this.inFrom;
+      const wrap = el('div', { class: 'r4-range', role: 'group', 'aria-labelledby': this.label ? ids.label : null }, kids);
+      const keys = String(this.presets || '').split(',').map(x => x.trim()).filter(k => PRESETS[k]);
+      if (keys.length || this.clearable) {
+        const bar = el('div', { class: 'r4-range-presets' });
+        keys.forEach(k => bar.append(el('button', { type: 'button', class: 'r4-btn r4-range-btn', text: T(PRESET_TXT[k][0], 0, PRESET_TXT[k][1]),
+          onclick: () => { const r = PRESETS[k](); this.setRange(r[0], r[1]); this._rChanged(true); } })));
+        if (this.clearable) bar.append(el('button', { type: 'button', class: 'r4-btn r4-range-btn r4-range-clear', 'aria-label': T('r4.form.rngClear', 0, 'Limpar período'),
+          onclick: () => { this.setRange('', ''); this._rChanged(true); } }, [R4.icon('close')]));
+        wrap.append(bar);
+      }
+      return this._wrap(wrap, 'r4-daterangefield', { labelTag: 'span' });
+    },
+    afterRender() { this._initField(); this._last = this.getValue(); },
+    _rChanged(force) { const v = this.getValue(); if (force || v !== this._last) { this._last = v; this._changed(); } },
+    getValue() { if (!this.inFrom) { const r = rangeParse(this.value); return r.de || r.ate ? r.de + '/' + r.ate : ''; } const a = this.inFrom.value, b = this.inTo.value; return a || b ? a + '/' + b : ''; },
+    setValue(v) { const r = rangeParse(v); return this.setRange(r.de, r.ate); },
+    setRange(de, ate) { if (this.inFrom) { this.inFrom.value = toIso(de); this.inTo.value = toIso(ate); this._last = this.getValue(); } return this; },
+    /** { de, ate } em 'AAAA-MM-DD' (vazio = sem limite): pronto para grid.params. */
+    getRange() { return rangeParse(this.getValue()); },
+    focus() { this.inFrom && this.inFrom.focus(); return this; },
+    _typeCheck(v) {
+      const r = rangeParse(v);
+      if ((r.de && !realDate(r.de)) || (r.ate && !realDate(r.ate))) return this._msg('date');
+      if (r.de && r.ate && r.de > r.ate) return T('r4.form.rngOrder', 0, 'A data inicial é depois da final.');
+      return true;
+    }
+  }, {
+    title: 'daterangefield', group: G,
+    description: "Período com duas datas (de / até) e atalhos (Hoje, 7 dias, Este mês, Mês anterior). O valor é 'AAAA-MM-DD/AAAA-MM-DD' (um lado pode ficar vazio); getRange() devolve {de, ate} para usar em grid.params.",
+    props: [
+      { name: 'value', type: "'AAAA-MM-DD/AAAA-MM-DD' | {de, ate}", default: "''", desc: 'Período inicial.' },
+      { name: 'min / max', type: "'AAAA-MM-DD'", default: "''", desc: 'Limites das duas datas.' },
+      { name: 'presets', type: 'string', default: "'hoje,7d,mes,mesant'", desc: 'Atalhos exibidos, separados por vírgula: hoje, 7d, 30d, mes, mesant, ano. Vazio = sem atalhos.' },
+      { name: 'clearable', type: 'boolean', default: 'true', desc: 'Botão que limpa o período.' },
+      { name: 'fromLabel / toLabel', type: 'string', default: "''", desc: 'Rótulos "De" e "Até".' },
+      ...fieldDocs.filter(p => p.name !== 'value'),
+      { name: 'getRange() / setRange(de, ate)', type: 'método', desc: 'Lê e define o período.' }
     ],
     events: fieldEvents
   });

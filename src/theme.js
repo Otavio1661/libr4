@@ -655,7 +655,9 @@
         showing: 'Mostrando {shown} de {total} — refine a busca.', clearSel: 'Limpar seleção', searchIn: 'Buscar em {label}', searchAria: 'Buscar',
         remove: 'Remover {item}', increase: 'Aumentar', decrease: 'Diminuir', show: 'Mostrar', hide: 'Ocultar',
         showPwd: 'Mostrar senha', hidePwd: 'Ocultar senha', offline: 'Sem conexão com o servidor.',
-        sendFail: 'Não foi possível enviar. Tente novamente.'
+        sendFail: 'Não foi possível enviar. Tente novamente.',
+        rngFrom: 'De', rngTo: 'Até', rngToday: 'Hoje', rng7: '7 dias', rng30: '30 dias', rngMonth: 'Este mês', rngPrev: 'Mês anterior', rngYear: 'Este ano',
+        rngClear: 'Limpar período', rngOrder: 'A data inicial é depois da final.'
       },
       files: {
         drop: 'Arraste arquivos para cá ou', choose: 'Escolher arquivo', selected: 'Arquivos selecionados', invalid: 'Arquivo inválido.',
@@ -686,7 +688,7 @@
       },
       ui: {
         menu: 'Menu', progress: 'Progresso', loadingShort: 'Carregando', loadingContent: 'Carregando conteúdo',
-        up: 'Aumento de ', down: 'Queda de ', flat: 'Sem variação: ', pagination: 'Paginação', crumbs: 'Trilha de navegação',
+        nav: 'Navegação', up: 'Aumento de ', down: 'Queda de ', flat: 'Sem variação: ', pagination: 'Paginação', crumbs: 'Trilha de navegação',
         steps: 'Etapas', step: 'Etapa {n}', stepErr: ' (com erro)', stepDone: ' (concluída)', timeline: 'Linha do tempo',
         noEvents: 'Nenhum evento.', closeAlert: 'Fechar aviso', indicator: 'Indicador', tag: 'etiqueta', avatar: 'Avatar',
         nothing: 'Nada por aqui', notifications: 'Notificações', closeNotice: 'Fechar notificação'
@@ -732,7 +734,9 @@
         showing: 'Showing {shown} of {total} — refine your search.', clearSel: 'Clear selection', searchIn: 'Search in {label}', searchAria: 'Search',
         remove: 'Remove {item}', increase: 'Increase', decrease: 'Decrease', show: 'Show', hide: 'Hide',
         showPwd: 'Show password', hidePwd: 'Hide password', offline: 'No connection to the server.',
-        sendFail: 'Could not send. Please try again.'
+        sendFail: 'Could not send. Please try again.',
+        rngFrom: 'From', rngTo: 'To', rngToday: 'Today', rng7: '7 days', rng30: '30 days', rngMonth: 'This month', rngPrev: 'Last month', rngYear: 'This year',
+        rngClear: 'Clear range', rngOrder: 'The start date is after the end date.'
       },
       files: {
         drop: 'Drag files here or', choose: 'Choose file', selected: 'Selected files', invalid: 'Invalid file.',
@@ -763,7 +767,7 @@
       },
       ui: {
         menu: 'Menu', progress: 'Progress', loadingShort: 'Loading', loadingContent: 'Loading content',
-        up: 'Increase of ', down: 'Decrease of ', flat: 'No change: ', pagination: 'Pagination', crumbs: 'Breadcrumb',
+        nav: 'Navigation', up: 'Increase of ', down: 'Decrease of ', flat: 'No change: ', pagination: 'Pagination', crumbs: 'Breadcrumb',
         steps: 'Steps', step: 'Step {n}', stepErr: ' (with error)', stepDone: ' (completed)', timeline: 'Timeline',
         noEvents: 'No events.', closeAlert: 'Dismiss alert', indicator: 'Indicator', tag: 'tag', avatar: 'Avatar',
         nothing: 'Nothing here', notifications: 'Notifications', closeNotice: 'Dismiss notification'

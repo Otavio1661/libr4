@@ -530,6 +530,81 @@
   });
 
   /* ================================================================ *
+   * sidenav — menu lateral de aplicação
+   * ================================================================ */
+  R4.define('sidenav', {
+    extend: 'uibase',
+    config: { items: [], active: '', title: '', brand: '', width: 232, collapsible: true, mobileBreakpoint: 860 },
+    build() {
+      const root = el('nav', { class: 'r4-sidenav', 'aria-label': this.title || T('r4.ui.nav', 0, 'Navegação') });
+      root.style.setProperty('--r4-sidenav-w', (+this.width || 232) + 'px');
+      this.root = root;
+      this.backdrop = el('div', { class: 'r4-sidenav-backdrop', onclick: () => this.close() });
+      this._render();
+      this.listen(document, 'keydown', ev => { if (ev.key === 'Escape' && this._isOpen) this.close(); });
+      return root;
+    },
+    afterRender() { if (this.el && this.el.parentNode) this.el.parentNode.insertBefore(this.backdrop, this.el.nextSibling); },
+    _activeId() {
+      if (this.active) return String(this.active);
+      const path = location.pathname.replace(/\/+$/, '') || '/';
+      let best = null, bl = -1;
+      (this.items || []).forEach(it => {
+        if (!it || !it.href || it.separator) return;
+        const h = String(it.href).split(/[?#]/)[0].replace(/\/+$/, '') || '/';
+        if ((path === h || (h !== '/' && path.startsWith(h + '/'))) && h.length > bl) { best = it; bl = h.length; }
+      });
+      return best ? String(best.id != null ? best.id : best.href) : '';
+    },
+    _render() {
+      const act = this._activeId(), ul = el('ul', { class: 'r4-sidenav-list', role: 'list' });
+      if (this.brand) this.root.replaceChildren(el('div', { class: 'r4-sidenav-brand', text: this.brand }), ul); else this.root.replaceChildren(ul);
+      let grupo = null;
+      (this.items || []).forEach(it => {
+        if (!it) return;
+        if (it.separator) { ul.append(el('li', { class: 'r4-sidenav-sep', role: 'separator' })); return; }
+        if (it.group && it.group !== grupo) { grupo = it.group; ul.append(el('li', { class: 'r4-sidenav-group', role: 'presentation', text: it.group })); }
+        const id = String(it.id != null ? it.id : it.href || it.text), on = id === act;
+        const a = el('a', { class: 'r4-sidenav-item' + (on ? ' r4-active' : ''), href: it.href || '#', 'data-id': id,
+          'aria-current': on ? 'page' : null, title: it.text || null }, [
+          it.icon ? el('span', { class: 'r4-sidenav-icon', 'aria-hidden': 'true' }, [R4.icon(it.icon)]) : el('span', { class: 'r4-sidenav-icon' }),
+          el('span', { class: 'r4-sidenav-text', text: it.text || '' }),
+          it.badge != null && it.badge !== '' ? el('span', { class: 'r4-sidenav-badge', text: String(it.badge) }) : null]);
+        a.addEventListener('click', ev => {
+          if (it.disabled) { ev.preventDefault(); return; }
+          if (!it.href || it.href === '#') ev.preventDefault();
+          this.fire('select', this, it, ev);
+          if (it.onclick) it.onclick(it, ev);
+          this.close();
+        });
+        ul.append(el('li', { class: 'r4-sidenav-li', role: 'listitem' }, [a]));
+      });
+    },
+    /** Troca os itens e redesenha. */
+    setItems(list) { this.items = Array.isArray(list) ? list : []; this._render(); return this; },
+    /** Marca o item ativo (id ou href). */
+    setActive(id) { this.active = id == null ? '' : String(id); this._render(); return this; },
+    setBadge(id, n) { const it = (this.items || []).find(x => x && String(x.id != null ? x.id : x.href) === String(id)); if (it) { it.badge = n; this._render(); } return this; },
+    /** Abre o menu no celular (use no botão hambúrguer do topo). */
+    open() { this._isOpen = true; this.root.classList.add('r4-open'); this.backdrop.classList.add('r4-open'); this.fire('open', this); return this; },
+    close() { if (!this._isOpen) return this; this._isOpen = false; this.root.classList.remove('r4-open'); this.backdrop.classList.remove('r4-open'); this.fire('close', this); return this; },
+    toggle() { return this._isOpen ? this.close() : this.open(); },
+    onDestroy() { this.backdrop && this.backdrop.remove(); }
+  }, {
+    title: 'sidenav', group: 'Interface',
+    description: 'Menu lateral de aplicação: itens com ícone, grupos, selo, item ativo (pelo id ou pela URL atual) e gaveta no celular (toggle/open/close).',
+    props: [
+      { name: 'items', type: 'Array<{id, text, icon, href, group, badge, onclick, disabled} | {separator:true}>', default: '[]', desc: 'Itens do menu. Itens seguidos com o mesmo group ficam sob um título. icon = nome de R4.icon.' },
+      { name: 'active', type: 'string', default: "''", desc: 'id do item ativo. Vazio = o item cujo href melhor casa com a URL atual.' },
+      { name: 'brand / title', type: 'string', default: "''", desc: 'Nome no topo do menu e rótulo de acessibilidade.' },
+      { name: 'width', type: 'number', default: '232', desc: 'Largura em px no desktop.' },
+      { name: 'setItems(lista) / setActive(id) / setBadge(id, n)', type: 'método', desc: 'Atualizações.' },
+      { name: 'open() / close() / toggle()', type: 'método', desc: 'Gaveta no celular (abaixo de 860px o menu sai da tela).' }
+    ],
+    events: [{ name: 'select', args: '(sidenav, item, evento)', desc: 'Clique em um item.' }, { name: 'open / close', args: '(sidenav)', desc: 'Gaveta aberta ou fechada.' }]
+  });
+
+  /* ================================================================ *
    * stat + stats
    * ================================================================ */
   R4.define('stat', {

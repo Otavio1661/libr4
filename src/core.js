@@ -16,7 +16,7 @@
   'use strict';
 
   const R4 = global.R4 = {
-    version: '2.2.1',
+    version: '2.3.0',
     brand: 'R4 dev',
     registry: {},   // xtype -> { cls, meta }
     modules: {},    // nome  -> { api, meta }

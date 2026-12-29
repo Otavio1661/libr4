@@ -374,6 +374,7 @@
         if ((r && !Array.isArray(r) && +r.status >= 400) || (!Array.isArray(rows) && msg)) throw new Error(msg || 'HTTP ' + r.status);
         if (rows != null && !Array.isArray(rows)) throw new Error(T('r4.grid.noList', 0, 'Resposta sem lista de registros.'));
         this._err = null;
+        this._totais = this.remote && r && !Array.isArray(r) && r.totais && typeof r.totais === 'object' ? r.totais : null;
         if (this.remote) this._setRemote(rows || [], r && r.total);
         else this.loadData(rows || []);
       } catch (e) {
@@ -813,7 +814,9 @@
         let txt = '';
         if (c.summary) {
           const fn = typeof c.summary === 'function' ? c.summary : AGG[c.summary];
-          const v = fn ? fn(view.map(r => r[c.dataIndex]), view, c) : null;
+          // remoto: se o servidor mandou "totais" ({campo: valor}) vale o total do filtro inteiro, não só da página
+          const srv = this._totais && this._totais[c.dataIndex] != null ? this._totais[c.dataIndex] : undefined;
+          const v = srv !== undefined ? srv : fn ? fn(view.map(r => r[c.dataIndex]), view, c) : null;
           txt = v == null || (typeof v === 'number' && !isFinite(v)) ? ''
             : c.summary === 'count' ? R4.util.number(v, 0)
             : typeof v === 'number' && !c.format ? R4.util.number(v, Number.isInteger(v) ? 0 : 2) : fmtVal(c, v);
@@ -1527,7 +1530,7 @@
       { name: 'coluna.align / width / minWidth', type: "'left'|'center'|'right' / number / number", desc: 'Alinhamento e larguras em px.' },
       { name: 'coluna.sortable / hidden / resizable', type: 'boolean', desc: 'sortable:false não ordena; hidden começa oculta (volta pelo menu de colunas); resizable:false impede arrastar.' },
       { name: 'coluna.editable', type: "true | 'number' | 'date' | 'text' | {options:[...], type}", desc: 'Edição na célula: duplo clique, Enter ou F2 abre; Enter/Tab/sair confirma; Esc cancela. options aceita valores ou {value,text}/{valor,texto}.' },
-      { name: 'coluna.summary', type: "'sum'|'avg'|'count'|'min'|'max'|fn(valores, linhas, coluna)", desc: 'Rodapé de resumo, calculado sobre as linhas filtradas (no modo remoto, sobre a página carregada) e formatado com format.' },
+      { name: 'coluna.summary', type: "'sum'|'avg'|'count'|'min'|'max'|fn(valores, linhas, coluna)", desc: 'Rodapé de resumo, calculado sobre as linhas filtradas (no modo remoto, sobre a página carregada — a menos que a resposta traga "totais": {campo: valor}, que vale para o filtro inteiro) e formatado com format.' },
       { name: 'coluna.actions', type: "Array<{text, icon (nome de ícone R4.icon ou texto), title, variant, handler(linha, grid, ev), 'r4-click', 'r4-confirm'}>", desc: 'Coluna de botões. Em r4-click/r4-confirm, {campo} vira o valor da linha (ex.: "toast:Abrir {nome}").' },
       { name: 'data', type: 'Array<object>', default: '[]', desc: 'Registros.' },
       { name: 'pageSize', type: 'number', default: '0', desc: 'Linhas por página (0 = sem paginação; no modo remoto o padrão é 25).' },

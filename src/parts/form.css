@@ -137,3 +137,11 @@
   .r4-spinner,.r4-loading .r4-select-arrow{animation-duration:2.4s}
   .r4-check-box,.r4-check-box::after,.r4-strength-bar>span,.r4-select-arrow{transition:none!important}
 }
+
+/* daterangefield */
+.r4-range{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.r4-range-lab{color:var(--r4-mut);font-size:13px}
+.r4-range .r4-date{width:auto;min-width:140px;flex:0 1 150px}
+.r4-range-presets{display:flex;flex-wrap:wrap;gap:4px;margin-left:4px}
+.r4-range-btn{padding:4px 10px;font-size:13px}
+.r4-range-clear{padding:4px 8px}

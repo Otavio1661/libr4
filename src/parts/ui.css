@@ -269,3 +269,25 @@ button[r4-tip],a[r4-tip],[r4-click][r4-tip]{cursor:pointer}
   .r4-prog-bar.r4-prog-ind .r4-prog-fill{animation:none!important;transform:none}
   .r4-spin-ring,.r4-prog-circle.r4-prog-ind svg{animation-duration:2.4s!important}
 }
+
+/* sidenav */
+.r4-sidenav{width:var(--r4-sidenav-w,232px);background:var(--r4-panel);border-right:1px solid var(--r4-line);color:var(--r4-txt);font:14px/1.4 var(--r4-font);overflow-y:auto;box-sizing:border-box;flex:none}
+.r4-sidenav-brand{padding:14px 16px;font-weight:700;border-bottom:1px solid var(--r4-line);background:var(--r4-head);color:var(--r4-head-txt)}
+.r4-sidenav-list{list-style:none;margin:0;padding:6px 0}
+.r4-sidenav-group{padding:12px 16px 4px;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--r4-mut);font-weight:700}
+.r4-sidenav-sep{height:1px;background:var(--r4-line);margin:6px 0}
+.r4-sidenav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;color:var(--r4-txt);text-decoration:none;border-left:3px solid transparent}
+.r4-sidenav-item:hover{background:var(--r4-hover)}
+.r4-sidenav-item:focus-visible{outline:2px solid var(--r4-acc);outline-offset:-2px}
+.r4-sidenav-item.r4-active{background:var(--r4-sel);border-left-color:var(--r4-acc);font-weight:600}
+.r4-sidenav-icon{display:inline-flex;width:18px;height:18px;flex:none;color:var(--r4-mut)}
+.r4-sidenav-item.r4-active .r4-sidenav-icon{color:var(--r4-acc)}
+.r4-sidenav-text{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.r4-sidenav-badge{background:var(--r4-acc);color:var(--r4-acc-txt);border-radius:10px;padding:0 7px;font-size:11px;line-height:18px}
+.r4-sidenav-backdrop{display:none}
+@media (max-width:860px){
+  .r4-sidenav{position:fixed;left:0;top:0;bottom:0;z-index:1200;transform:translateX(-102%);transition:transform .18s;box-shadow:0 0 24px rgba(0,0,0,.25)}
+  .r4-sidenav.r4-open{transform:none}
+  .r4-sidenav-backdrop.r4-open{display:block;position:fixed;inset:0;z-index:1190;background:rgba(10,14,30,.45)}
+}
+@media (prefers-reduced-motion:reduce){.r4-sidenav{transition:none}}
