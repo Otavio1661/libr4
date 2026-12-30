@@ -292,7 +292,7 @@
       virtual: false, virtualThreshold: 1000, rowHeight: 36, height: 0, selectable: '', idProperty: 'id', remote: false,
       resizable: false, columnMenu: false, exportable: false, exportName: 'dados', summaryLabel: '',
       loadingText: '', errorText: '',   // '' = texto padrão no idioma atual (R4.i18n)
-      highlight: true, pageSizeSelector: false, pageSizes: [], columnFilters: false },
+      highlight: true, pageSizeSelector: false, pageSizes: [], columnFilters: false, optionsUrl: '' },
     build() {
       const root = el('div', { class: 'r4-grid' });
       this.sortKey = null; this.sortDir = 1; this.page = 0; this.q = '';
@@ -368,6 +368,7 @@
         }
         const r = await this._request(url, data);
         if (seq !== this._seq || this._dead) return this;
+        this._cfCache = {};   // dados novos: as contagens do funil também mudam
         const rows = Array.isArray(r) ? r : r && (r.retorno || r.data || r.rows);
         const msg = r && !Array.isArray(r) && (typeof r.retorno === 'string' ? r.retorno : r.mensagem || r.message);
         // status de erro no corpo ({status: 500, ...}) também é falha — this.data só muda em caso de sucesso
@@ -433,6 +434,12 @@
       this.page = 0;
       if (this.remote) this.load(); else { this.scroller.scrollTop = 0; this._update(false); }
       return this;
+    },
+
+    /** Query string do que está na tela (params, busca, ordem e filtros das colunas), para exportar ou imprimir o filtro inteiro: getQuery({ page: 1, size: 200 }). */
+    getQuery(extra) {
+      const s = this._sorters()[0], u = new URL(withFilters(withQuery(location.origin + '/', Object.assign({}, this.params, { q: this.q || null, sort: s ? s.key : null, dir: s ? (s.dir > 0 ? 'asc' : 'desc') : null }, extra)), this._cfActive()), location.href);
+      return u.search.slice(1);
     },
 
     /* ---------- ordenação ---------- */
@@ -1313,14 +1320,24 @@
         for (const r of rows) { const t = this._cfText(c, r), v = r == null || r[key] == null ? '' : String(r[key]); tx.set(t, (tx.get(t) || 0) + 1); if (v !== t) rw.set(v, (rw.get(v) || 0) + 1); }
         return { tx, rw };
       };
-      if (this.remote && c.optionsUrl) {
+      const vals = c.optionsUrl || (Array.isArray(c.options) ? '' : this.optionsUrl);
+      if (this.remote && vals) {
+        // mesmos params e busca da lista, mais os filtros das OUTRAS colunas: só aparecem valores que existem no que está na tela
+        const fl = this._cfActive(); delete fl[key];
+        const url = withFilters(withQuery(vals, Object.assign({}, this.params, { col: key, q: this.q || null })), fl);
         const ca = this._cfCache[key];
-        if (ca && ca.q === this.q) return ca;
-        const r = await this._request(withQuery(c.optionsUrl, { col: key, q: this.q || null }), null, 'GET');
+        if (ca && ca.url === url) return ca;
+        const r = await this._request(url, null, 'GET');
         const rows = Array.isArray(r) ? r : r && (r.retorno || r.data || r.rows);
         if (!Array.isArray(rows)) throw new Error((r && (typeof r.retorno === 'string' ? r.retorno : r.mensagem || r.message)) || T('r4.grid.noList', 0, 'Resposta sem lista de registros.'));
-        items = rows.map(o => (o && typeof o === 'object' ? this._cfNorm({ value: o.valor ?? o.value ?? '', label: o.label ?? o.texto, count: o.qtd ?? o.count }) : this._cfNorm(o)));
-        return (this._cfCache[key] = { q: this.q, items, many: false });
+        const rot = c.optionLabel;   // função(valor) ou true = o mesmo texto da célula
+        items = rows.map(o => {
+          const temRot = o && typeof o === 'object' && (o.label ?? o.texto) != null;
+          const i = o && typeof o === 'object' ? this._cfNorm({ value: o.valor ?? o.value ?? '', label: o.label ?? o.texto, count: o.qtd ?? o.count }) : this._cfNorm(o);
+          if (!temRot && rot) { try { const t = rot === true ? this._cfText(c, { [key]: i.value }) : rot(i.value); if (t != null) i.label = String(t); } catch (e) { /* fica o valor cru */ } }
+          return i;
+        });
+        return (this._cfCache[key] = { url, items, many: items.length > 1000 });
       }
       if (Array.isArray(c.options)) {
         items = c.options.map(o => this._cfNorm(o));
@@ -1366,11 +1383,12 @@
       m.addEventListener('change', ev => {
         const cb = ev.target; if (cb.type !== 'checkbox' || cb._v === undefined) return;
         cb.checked ? sel.add(cb._v) : sel.delete(cb._v);
-        this._cfFoot(); apply();
+        p.tudo = false; this._cfFoot(); apply();
       });
       m.addEventListener('click', ev => {
         const b = ev.target.closest('[data-k]'); if (!b) return;
         const k = b.getAttribute('data-k');
+        if (k !== 'ord') p.tudo = k === 'all' && this.remote && !p.many && !p.search.value.trim();   // remoto: marcar tudo = sem filtro (não estoura a URL)
         if (k === 'all') this._cfVisible(p).forEach(i => sel.add(i.value));
         else if (k === 'clear') sel.clear();
         else if (k === 'ord') p.order = p.order === 'count' ? 'alpha' : 'count';
@@ -1441,7 +1459,7 @@
     /** Grava a seleção do popover no estado do grid e refiltra (nenhum marcado = sem filtro). */
     _cfCommit() {
       const p = this._cfP; if (!p) return;
-      const v = [...p.sel];
+      const v = p.tudo ? [] : [...p.sel];
       if (v.length) this._cf[p.key] = v; else delete this._cf[p.key];
       this._cfApply();
     },
@@ -1547,9 +1565,10 @@
       { name: 'src / method / encrypt / params', type: 'string / string / boolean / object', default: "'' / 'GET' / false / null", desc: 'Carrega os dados de uma URL ao renderizar (JSON; com encrypt o corpo vai como no R4.http). Mostra "carregando"; status HTTP fora de 2xx, {status ≥ 400} no corpo ou JSON inválido viram estado de erro com botão Tentar de novo, sem apagar os dados atuais. reload() busca de novo.' },
       { name: 'remote', type: 'boolean', default: 'false', desc: 'Paginação, ordenação e filtro no servidor: envia page (1…), size, sort, dir (asc|desc), q e lê {total, retorno}. Multi-coluna envia só o critério principal.' },
       { name: 'resizable / columnMenu', type: 'boolean', default: 'false', desc: 'Arrastar a borda do cabeçalho (ou Alt+←/→ no cabeçalho) muda a largura; menu "Colunas" mostra/oculta colunas.' },
-      { name: 'columnFilters', type: 'boolean', default: 'false', desc: 'Funil em cada cabeçalho: abre uma lista dos valores da coluna (com a quantidade de cada um) para marcar quais aparecem — como a legenda de um gráfico. Nenhum marcado = sem filtro; valores da mesma coluna somam (OU) e colunas diferentes se combinam (E). Local: valores distintos da própria coluna sobre o que sobra da busca e dos outros filtros (até 1000; acima disso só pela busca do popover). Remoto: envia filtro[coluna][]=valor (um por valor) e busca os valores em coluna.optionsUrl. Atalho: Alt+↓ no cabeçalho. Atributo: column-filters.' },
-      { name: 'coluna.filterValues / filterable / options / optionsUrl', type: 'boolean / boolean / Array / string', desc: 'filterValues: true liga o funil só nesta coluna (false desliga mesmo com columnFilters); filterable: false também desliga. options: lista fixa de valores (["pago","aberto"] ou [{value,label,count}]). optionsUrl (remoto): GET optionsUrl?col=<campo>[&q=<busca>] → {retorno:[{valor, qtd}]}, com cache por coluna enquanto a busca não muda. Em <r4-col>: filter-values, filterable, filter-options (JSON ou lista com vírgula), options-url.' },
+      { name: 'columnFilters', type: 'boolean', default: 'false', desc: 'Funil em cada cabeçalho: abre uma lista dos valores da coluna (com a quantidade de cada um) para marcar quais aparecem — como a legenda de um gráfico. Nenhum marcado = sem filtro; valores da mesma coluna somam (OU) e colunas diferentes se combinam (E). Local: valores distintos da própria coluna sobre o que sobra da busca e dos outros filtros (até 1000; acima disso só pela busca do popover). Remoto: envia filtro[coluna][]=valor (um por valor) e busca os valores em coluna.optionsUrl (ou no optionsUrl do grid, que vale para todas as colunas). Atalho: Alt+↓ no cabeçalho. Atributo: column-filters.' },
+      { name: 'coluna.filterValues / filterable / options / optionsUrl / optionLabel', type: 'boolean / boolean / Array / string / function|true', desc: 'filterValues: true liga o funil só nesta coluna (false desliga mesmo com columnFilters); filterable: false também desliga. options: lista fixa de valores (["pago","aberto"] ou [{value,label,count}]). optionsUrl (remoto): GET optionsUrl?col=<campo> com os mesmos params e busca da lista e os filtros das outras colunas → {retorno:[{valor, qtd, label?}]}, com cache até a lista recarregar. optionLabel: função(valor) que dá o texto do valor, ou true para usar o mesmo texto da célula. Em <r4-col>: filter-values, filterable, filter-options (JSON ou lista com vírgula), options-url.' },
       { name: 'getColumnFilters() / setColumnFilter(campo, valores) / clearColumnFilters()', type: 'método', desc: 'Lê { campo: [valores] }, define (lista vazia remove) e limpa os filtros por valores; volta à página 1 e recarrega no modo remoto. Evento filterchange(grid, filtros).' },
+      { name: 'getQuery(extra)', type: 'método', desc: 'Query string do que está na tela (params, busca, ordem e filtros das colunas), para exportar, imprimir ou selecionar o filtro inteiro: getQuery({ page: 1, size: 200 }).' },
       { name: 'exportable / exportName', type: "boolean / string", default: "false / 'dados'", desc: 'Botão "Exportar" (CSV, Excel, JSON, imprimir) com as linhas filtradas/ordenadas e colunas visíveis.' },
       { name: 'summaryLabel / loadingText / errorText', type: 'string', default: "'' / '' / ''", desc: 'Textos do rodapé e dos estados. Vazio = texto padrão no idioma atual (Total / Carregando... / Falha ao carregar.).' },
       { name: 'loadData(array) / getData() / getView()', type: 'método', desc: 'Substitui os dados / dados atuais (com edições) / linhas filtradas e ordenadas.' },
